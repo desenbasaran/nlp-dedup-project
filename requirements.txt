@@ -1,0 +1,7 @@
+# Candidate dependencies; select compatible versions and lock them together after
+# confirming the ARCH Python/CUDA environment. Not installed by this scaffold.
+torch  # model training and checkpoints
+transformers  # tokenizer and optional GPT-style model
+datasets  # selective source dataset access
+datasketch  # MinHash and LSH
+matplotlib  # loss curves and comparison figures

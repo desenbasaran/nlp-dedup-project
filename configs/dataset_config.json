@@ -1,0 +1,14 @@
+{
+  "source": "togethercomputer/RedPajama-Data-V2",
+  "source_revision": null,
+  "source_shards": [],
+  "sampling_seed": null,
+  "target_raw_tokens": 300000000,
+  "pilot_target_tokens": null,
+  "snapshots": [],
+  "partitions": [],
+  "sampling_strategy": null,
+  "tokenizer": null,
+  "evaluation_split": null,
+  "storage_root_env": "NLP_DEDUP_ROOT"
+}

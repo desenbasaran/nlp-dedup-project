@@ -1,0 +1,16 @@
+{
+  "run_id": null,
+  "condition": null,
+  "data_manifest": null,
+  "minhash_jaccard_threshold": null,
+  "minimum_substring_length": null,
+  "addback_fraction": null,
+  "addback_unit": null,
+  "addback_seed": null,
+  "evaluation_manifest": null,
+  "config_files": [
+    "configs/dataset_config.json",
+    "configs/model_config.json",
+    "configs/training_config.json"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "optimizer": null,
+  "learning_rate": null,
+  "schedule": null,
+  "batch_size": null,
+  "processed_token_budget": null,
+  "checkpoint_interval": null,
+  "resume_checkpoint": null
+}
