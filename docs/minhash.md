@@ -17,17 +17,30 @@ Test: `python tests/test_minhash_dedup.py`.
 6. **Cluster**: union-find over the verified pairs. Keep the earliest document (input order) of
    each cluster and remove the rest.
 
-## Running
+## Running on ARCH (Skipjack)
+One-time setup on the login node (it has internet; compute nodes may not):
 ```
-cp .env.example .env            # set NLP_DEDUP_ROOT
-python scripts/minhash_dedup.py --config configs/dedup/minhash.json --run-id pilot-01 --max-docs 5000
-sbatch slurm/minhash_dedup.slurm minhash-full-01     # after setting the partition/environment TODOs
+python3 -m venv ~/venvs/dedup && source ~/venvs/dedup/bin/activate && pip install numpy tiktoken
+export TIKTOKEN_CACHE_DIR=$HOME/.cache/tiktoken && python3 -c "import tiktoken; tiktoken.get_encoding('gpt2')"
+cp .env.example .env            # set NLP_DEDUP_ROOT to where outputs should go
+python3 tests/test_minhash_dedup.py
 ```
-Settings left `null` in the config must be given on the command line (for example `--input
-data/raw/base/*.jsonl.gz --text-field raw_content --id-field doc_id`), or the script stops.
-Relative input paths are resolved under `NLP_DEDUP_ROOT`. Running again with the same run id
-resumes: cached tokens and signatures are reused and finished settings are skipped
+Then, from the repo root:
+```
+python3 scripts/minhash_dedup.py --config configs/dedup/minhash.json --run-id pilot-01 --max-docs 5000   # quick pilot
+sbatch slurm/minhash_dedup.slurm minhash-full-01                                                         # full run
+```
+`configs/dedup/minhash.json` holds the settings of the full run (input: the 250k-doc
+`download_data.py` sample, fields `text`/`doc_id`, gpt2, 3 shingle sizes × 4 thresholds); any
+setting can be overridden on the command line, e.g. `--input other.jsonl --thresholds 0.8`.
+`slurm/minhash_dedup.slurm` uses `interactive_cpu` with 4 CPUs and 8000M, the per-user maximum
+(2000 MB per CPU; asking for `8G` needs 5 CPUs and the job never starts). The full run took
+7.5 minutes. Relative input paths are resolved under `NLP_DEDUP_ROOT`. Running again with the
+same run id resumes: cached tokens and signatures are reused and finished settings are skipped
 (`--overwrite` redoes them).
+
+Results of run `minhash-full-250k` are in `results/minhash/minhash-full-250k/`. Its corpora and
+removed-doc lists are on ARCH under `/projects/dkhasha1/amahadi1/minhash-full/data/`.
 
 ## Outputs (setting = `minhash_n{n}_t{t}`)
 | location | contents |
