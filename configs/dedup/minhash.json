@@ -1,0 +1,13 @@
+{
+  "_notes": "Settings used for run minhash-full-250k on ARCH (Dec 7, 2026). input is the 250k-doc training sample produced by data/download_data.py (data/README); it currently lives in Ryan's folder, so update the path if it moves to the shared root. Fields text/doc_id are what download_data.py writes. tokenizer gpt2 as agreed by the team. Recommended training conditions from the sweep: minhash_n5_t0.80 (conservative) and minhash_n5_t0.60 (aggressive).",
+  "input": ["/projects/dkhasha1/rkwok3/suffix-smoke/sample_250000.jsonl"],
+  "text_field": "text",
+  "id_field": "doc_id",
+  "tokenizer": "gpt2",
+  "ngrams": [3, 5, 9],
+  "thresholds": [0.6, 0.7, 0.8, 0.9],
+  "num_perm": 128,
+  "verify": true,
+  "max_pairwise": 50,
+  "seed": 0
+}

@@ -1,0 +1,35 @@
+{
+  "run_id": "minhash-full-250k",
+  "setting": "minhash_n3_t0.70",
+  "shingle_n": 3,
+  "threshold": 0.7,
+  "num_perm": 128,
+  "bands": 14,
+  "rows": 9,
+  "verified": true,
+  "candidate_pairs": 46304,
+  "tokenizer": "gpt2",
+  "seed": 0,
+  "parent_inputs": [
+    "56effec0aa5e6d5e7a44fb2056db1e866b1a5595917e5670641371dd7830ffa8"
+  ],
+  "code": {
+    "commit": null,
+    "uncommitted_changes": null
+  },
+  "docs_in": 250000,
+  "docs_kept": 245843,
+  "docs_removed": 4157,
+  "frac_docs_removed": 0.016628,
+  "tokens_in": 328564355,
+  "tokens_kept": 322260135,
+  "frac_tokens_removed": 0.01918716958813138,
+  "n_dup_clusters": 2334,
+  "largest_cluster": 322,
+  "token_dtype": "uint16",
+  "eot_appended_per_doc": true,
+  "train_bin": "/projects/dkhasha1/amahadi1/minhash-full/data/minhash/minhash-full-250k/minhash_n3_t0.70/train.bin",
+  "train_bin_sha256": "7866a0b2b07b8e686a9c66e10a1ad99e1731def5e9c1c28622629af3f69a969f",
+  "removed_records": "/projects/dkhasha1/amahadi1/minhash-full/data/removed/minhash/minhash-full-250k/minhash_n3_t0.70.jsonl",
+  "removed_records_sha256": "8ea461bb86dae62619a56712728eefc63f4d5364692afe108a3a2289b84acae4"
+}

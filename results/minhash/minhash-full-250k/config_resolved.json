@@ -1,0 +1,43 @@
+{
+  "run_id": "minhash-full-250k",
+  "condition": "minhash",
+  "config": {
+    "input": [
+      "/projects/dkhasha1/rkwok3/suffix-smoke/sample_250000.jsonl"
+    ],
+    "text_field": "text",
+    "id_field": "doc_id",
+    "tokenizer": "gpt2",
+    "ngrams": [
+      3,
+      5,
+      9
+    ],
+    "thresholds": [
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "num_perm": 128,
+    "verify": true,
+    "max_pairwise": 50,
+    "seed": 0
+  },
+  "config_file": "/home/jhu/cs471671-ext-amahadi1/nlp-dedup-project/configs/dedup/minhash.json",
+  "max_docs": null,
+  "storage_root": "/projects/dkhasha1/amahadi1/minhash-full",
+  "inputs": [
+    {
+      "path": "/projects/dkhasha1/rkwok3/suffix-smoke/sample_250000.jsonl",
+      "bytes": 2702369352,
+      "sha256": "56effec0aa5e6d5e7a44fb2056db1e866b1a5595917e5670641371dd7830ffa8"
+    }
+  ],
+  "docs_loaded": 250000,
+  "code": {
+    "commit": null,
+    "uncommitted_changes": null
+  },
+  "started": "2026-12-07T11:54:35"
+}
