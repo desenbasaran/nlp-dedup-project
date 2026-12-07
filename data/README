@@ -1,0 +1,9 @@
+
+
+
+python download_data.py --sample 250000 --output-dir redpajama-fresh
+
+
+
+python build_dedup_corpora.py redpajama-fresh/sample_250000.jsonl \
+  --output-dir dedup-corpora-fresh
