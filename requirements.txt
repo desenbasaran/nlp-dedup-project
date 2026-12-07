@@ -3,5 +3,6 @@
 torch  # model training and checkpoints
 transformers  # tokenizer and optional GPT-style model
 datasets  # selective source dataset access
-datasketch  # MinHash and LSH
+numpy  # MinHash signatures and token arrays (scripts/minhash_dedup.py)
+tiktoken  # gpt2 tokenizer used by scripts/minhash_dedup.py
 matplotlib  # loss curves and comparison figures

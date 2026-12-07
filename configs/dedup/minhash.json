@@ -1,0 +1,13 @@
+{
+  "_notes": "null = decision still needed; the script refuses to run until it is set here or on the command line. input paths are relative to NLP_DEDUP_ROOT. text_field/id_field must match the verified schema of the shared base (RedPajama-V2 uses raw_content / doc_id). tokenizer gpt2 agreed in team chat; record it in configs/dataset_config.json too. ngrams/thresholds are the proposed sweep; two thresholds are then chosen for training.",
+  "input": null,
+  "text_field": null,
+  "id_field": null,
+  "tokenizer": "gpt2",
+  "ngrams": [3, 5, 9],
+  "thresholds": [0.6, 0.7, 0.8, 0.9],
+  "num_perm": 128,
+  "verify": true,
+  "max_pairwise": 50,
+  "seed": 0
+}
