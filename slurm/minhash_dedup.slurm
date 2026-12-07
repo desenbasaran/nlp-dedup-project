@@ -1,22 +1,22 @@
 #!/bin/bash
 #SBATCH --job-name=dedup-minhash
-# TODO: set a verified CPU partition (`sinfo -s`) and account/QoS if required.
-#       sbatch rejects the placeholder below, so this cannot be submitted by accident.
-#SBATCH --partition=TODO_SET_PARTITION
+#SBATCH --partition=interactive_cpu
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=16
-#SBATCH --mem=48G
-#SBATCH --time=04:00:00
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=8000M
+#SBATCH --time=02:00:00
 #SBATCH --output=logs/minhash_%j.out
-# Resources are an estimate for ~300M tokens (texts held in RAM, 128 perms) and are
-# unverified; check `sacct -j JOB_ID --format=JobID,Elapsed,MaxRSS` after a pilot run.
+# Verified on ARCH Skipjack (Dec 7, 2026). interactive_cpu allows 4 CPUs per user, 2000 MB per
+# CPU and 4 h, so 4 CPUs / 8000M is the maximum (writing 8G = 8192M silently needs 5 CPUs and
+# the job stays pending with QOSMaxCpuPerUserLimit). The full 250k-doc run (~328M tokens,
+# 3 shingle sizes x 4 thresholds) took 7.5 min with these settings.
 # Submit from the repo root so logs/ exists:  sbatch slurm/minhash_dedup.slurm [RUN_ID]
 set -euo pipefail
 
 RUN_ID="${1:-minhash-${SLURM_JOB_ID}}"
 
-# TODO: activate the verified environment (needs numpy + tiktoken), e.g.
-# source ~/venvs/dedup/bin/activate
+# Python environment with numpy + tiktoken (python3 -m venv ~/venvs/dedup && pip install numpy tiktoken).
+source "${VENV:-$HOME/venvs/dedup}/bin/activate"
 # Compute nodes may lack internet: download the tokenizer once on the login node with the same
 # TIKTOKEN_CACHE_DIR:  python -c "import tiktoken; tiktoken.get_encoding('gpt2')"
 export TIKTOKEN_CACHE_DIR="${TIKTOKEN_CACHE_DIR:-$HOME/.cache/tiktoken}"
