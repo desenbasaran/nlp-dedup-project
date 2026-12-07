@@ -65,6 +65,21 @@ def test_minhash_end_to_end():
         assert os.path.exists(os.path.join(results, "config_resolved.json"))
 
 
+def test_load_corpus_ignores_bom():
+    """Files written with a UTF-8 BOM (seen in the shared RedPajama samples) must load."""
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    from minhash_dedup import load_corpus
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "bom.jsonl")
+        with open(path, "w", encoding="utf-8-sig") as f:  # writes the BOM at the file start
+            f.write(json.dumps({"doc_id": "a", "text": "first doc"}) + "\n")
+            f.write("﻿" + json.dumps({"doc_id": "b", "text": "second doc"}) + "\n")  # mid-file BOM
+        texts, ids = load_corpus([path], "text", "doc_id")
+        assert ids == ["a", "b"] and texts == ["first doc", "second doc"]
+
+
 if __name__ == "__main__":
+    test_load_corpus_ignores_bom()
     test_minhash_end_to_end()
     print("OK")

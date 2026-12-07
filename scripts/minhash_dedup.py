@@ -58,10 +58,16 @@ def load_corpus(paths, text_field, id_field, max_docs=None):
     texts, ids = [], []
     for path in paths:
         with open_text(path) as f:
-            for line in f:
+            for lineno, line in enumerate(f, 1):
+                # A UTF-8 byte-order mark (U+FEFF) can start a file, or a line if files were
+                # concatenated; json.loads rejects it, so drop it.
+                line = line.lstrip("﻿")
                 if not line.strip():
                     continue
-                rec = json.loads(line)
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError as e:
+                    raise SystemExit(f"{path}:{lineno}: invalid JSON ({e.msg} at column {e.colno})")
                 text = rec.get(text_field)
                 if text is None:
                     raise KeyError(f"{path}: record has no field '{text_field}' (keys: {list(rec)})")
