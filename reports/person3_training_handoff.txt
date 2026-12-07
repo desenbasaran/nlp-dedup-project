@@ -1,0 +1,74 @@
+Person 3 handoff for training and evaluation
+
+The two standalone suffix-array variants and the exact -> MinHash -> suffix
+cascade are complete. The commands below run in a Skipjack SSH terminal.
+
+1. Check access to the three training inputs
+
+   root=/weka/projects/dkhasha1/rkwok3/suffix-smoke
+   suffix50="$root/suffix-full-raw/minimum-50"
+   suffix100="$root/suffix-full-raw/minimum-100"
+   cascade50="$root/suffix-full-cascade-50/minimum-50"
+
+   for variant in "$suffix50" "$suffix100" "$cascade50"; do
+       for file in corpus.jsonl manifest.json removed_spans.jsonl; do
+           test -r "$variant/$file" || printf 'Cannot read %s\n' "$variant/$file"
+       done
+       cat "$variant/manifest.json"
+   done
+
+   If a path is unreadable, send Ryan the exact path and error so he can help
+   arrange access. Keep the corpus files on Skipjack and point the training jobs
+   at the shared paths.
+
+2. Connect corpus.jsonl to the training loader
+
+   Each line is one retained document. Read its `tokens` field as a list of
+   GPT-2 token IDs. `doc_id` is the original RedPajama ID and `row` is the
+   one-based line number in the corresponding input JSONL. For the cascade,
+   `row` is relative to near_deduplicated.jsonl.
+
+   Check one record from each file without printing the document:
+
+   for variant in "$suffix50" "$suffix100" "$cascade50"; do
+       head -n 1 "$variant/corpus.jsonl" | python3 -c 'import json, sys; row = json.load(sys.stdin); tokens = row["tokens"]; assert tokens and all(isinstance(t, int) and 0 <= t < 50257 for t in tokens); print(len(tokens), "GPT-2 token IDs in first row")'
+   done
+
+   Stream the token IDs directly or export them to the trainer's input format.
+   Preserve their order and apply the same document-boundary, end-of-document,
+   and sequence-packing rules used for the other conditions. Skip a second
+   tokenizer pass. The repo's data/build_dataset.py expects document text and
+   also filters training passages, so feeding these files into it directly
+   requires an adapter and a decision about which filters to apply consistently.
+   The current repo's training entry point is a scaffold. Use Person 4's
+   implemented training entry point once it can ingest the chosen input format.
+
+   Before launching full training, read one batch from each variant, confirm
+   that its token IDs and batch shape match the trainer's expectations, and run
+   a short training smoke test. Use the same held-out data and run the agreed
+   train/eval overlap check on the inputs used for training. Keep the tokenizer,
+   model, optimizer, schedule, seed, context length, and processed-token budget
+   consistent across the comparison conditions.
+
+3. Keep the manifests and removal records for reporting
+
+   manifest.json records the input path, tokenizer checksum, token threshold,
+   and before/after document and token counts. removed_spans.jsonl records the
+   input doc_id, row, and zero-based token offsets [start_token, end_token).
+   These offsets refer to each original input document and are needed to locate
+   removed passages for analysis or add-back.
+
+   Condition      Docs in  Docs kept  Tokens in    Tokens kept  Tokens removed
+   Suffix 50      250,000    248,476  328,314,355   303,892,781      24,421,574
+   Suffix 100     250,000    248,761  328,314,355   309,738,359      18,575,996
+   Cascade 50     247,828    247,642  324,257,809   306,370,213      17,887,596
+
+   Cascade counts in this table describe its suffix stage. The cascade input
+   had already passed through exact hashing and MinHash. The suffix stage
+   removes every occurrence of a repeated token window that begins and ends
+   within a document, merges overlapping removals, and drops emptied documents.
+
+   Standalone Slurm job 2625206
+   Cascade Slurm job 2625616
+   Tokenizer SHA-256
+   8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6
